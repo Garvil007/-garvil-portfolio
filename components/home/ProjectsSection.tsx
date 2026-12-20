@@ -24,6 +24,11 @@ const SMALLER_STYLE: Record<string, { tagline: string; emoji: string; bg: string
     emoji: "🛡️",
     bg: "bg-peach",
   },
+  "llm-inference-opt": {
+    tagline: "Benchmarks LLM inference configs on a 4GB GPU, and refuses to call noise an improvement.",
+    emoji: "📊",
+    bg: "bg-lime",
+  },
 };
 
 const FEATURED_IDS = FEATURED.map((f) => f.id);

@@ -209,4 +209,38 @@ export const projects: Project[] = [
       "Opaque Blob → Server Storage",
     ],
   },
+  {
+    id: "llm-inference-opt",
+    order: "07",
+    title: "LLM Inference Optimization Engine",
+    category: "ML Infrastructure / Performance Engineering",
+    github: "https://github.com/Garvil007/llm-inference-optimization-engine",
+    overview:
+      "A measurement-first benchmarking, profiling, and config-selection toolkit for local LLM inference — built and validated on a single 4GB-VRAM laptop GPU, comparing quantization and batching across llama.cpp and a scaffolded vLLM backend, with every comparison checked against its own run-to-run noise before being called an improvement.",
+    problem:
+      "Inference benchmarks are often run once and reported as fact, so noise gets mistaken for improvement, quality tradeoffs go unmeasured, and GPU memory readings from a CPU-only backend get reported as if they meant something.",
+    solution:
+      "A measurement pipeline — hardware detection, an OpenAI-compatible HTTP backend abstraction (llama.cpp via llama-cpp-python, vLLM scaffolded), a config-driven baseline runner, and quantization/batching/context-length/concurrency sweep matrices — feeds a rule-based diagnostics engine and a Pareto-frontier config optimizer that only ranks measured candidates. A noise-aware regression checker confirms a result only when it clears both a fixed threshold and twice the baseline's own repeat-to-repeat variability; everything else is marked inconclusive rather than reported as a win. A fault-injection reliability suite, Prometheus/Grafana monitoring, a Streamlit dashboard, and an experiment API with path-traversal-safe config loading round out the pipeline.",
+    stack: ["Python 3.11+", "llama-cpp-python", "FastAPI", "Pydantic", "Typer", "structlog", "Prometheus", "Grafana", "Streamlit", "Docker Compose", "pytest", "mypy", "Ruff"],
+    decisions: [
+      "Every comparison is checked against its own repeat-to-repeat noise before being labeled an improvement — most metrics in the project's own benchmark came back inconclusive, not confirmed.",
+      "Diagnosis and optimization kept as separate modules that never read each other's output, so a diagnostic guess never silently becomes a config change.",
+      "A real backend concurrency bug (llama.cpp returning empty responses under load) was found and fixed with a per-instance lock, documented alongside the fix rather than hidden.",
+      "Known gaps — like a streaming-header timing underestimate in the serving layer — are documented rather than silently patched, to avoid changing historical numbers.",
+    ],
+    results: [
+      "Comparing GGUF Q8_0 vs Q4_K_M quantization on Qwen2.5-0.5B-Instruct (CPU, 3 repeats, 0 failures): only p95 latency held up as a confirmed improvement (9.56s down to 6.30s) — throughput, TTFT, and TPOT moved in the same direction but fell inside the run's own noise band, so the project reports those as inconclusive rather than wins.",
+      "470 passing tests (unit and integration), with 3 pre-existing unrelated failures flagged and 2 skipped; CI runs linting, type-checking, and a CLI smoke test on every push.",
+      "A 20-example output-quality check across 5 task types found no confirmed regression between the two quantization levels — though the sample size sits below the project's own reliability floor, so that result is also reported as inconclusive rather than a clean pass.",
+    ],
+    diagram: [
+      "Hardware Detection",
+      "Backend Abstraction (llama.cpp / vLLM)",
+      "Baseline + Sweep Matrices",
+      "Diagnostics Engine",
+      "Pareto Config Optimizer",
+      "Noise-Aware Regression Check",
+      "Dashboard + Experiment API",
+    ],
+  },
 ];
